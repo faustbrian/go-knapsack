@@ -10,8 +10,8 @@ github.com/faustbrian/go-international v1.1.0 h1:YYBQTSdQOwS7/8GLDo/vf+xbr1uNLhI
 github.com/faustbrian/go-international v1.1.0/go.mod h1:aua0cfp9flc3KclSm5trYa3pSekqhXeqhxOeTwY/OCk=
 github.com/faustbrian/go-knapsack/objective/money/v2 v2.0.0 h1:yif5Lo/CJNU64X/YDRry2mZY1bgfkF92wMWrTYb1ujo=
 github.com/faustbrian/go-knapsack/objective/money/v2 v2.0.0/go.mod h1:lCKNztzSCAT3l/um/XIMiP1381Y43VL6phfXLY+t380=
-github.com/faustbrian/go-knapsack/v2 v2.0.3 h1:NUPyTkbntGin4hTGfCSUOjD0Bo/dmuWhLA7Rckd0DPQ=
-github.com/faustbrian/go-knapsack/v2 v2.0.3/go.mod h1:vYFqiqkzCBZK88p88Nt2GRS7+IoGfJqAOgpnow4M9n8=
+github.com/faustbrian/go-knapsack/v2 v2.0.4 h1:fYl2h74BOhS7yHSnYuAxvqB6zhsOiORvHHM0+t8Fgkk=
+github.com/faustbrian/go-knapsack/v2 v2.0.4/go.mod h1:lYc3SP9z0FmswqFzrjPZu3Lgw+3fg56p5+eCZfrHnUI=
 github.com/faustbrian/go-math v1.2.0 h1:DNoQptOmAE5h/EwHATRj1p1Bqhrk43LLl3I/6za12Ks=
 github.com/faustbrian/go-math v1.2.0/go.mod h1:e7fzSBNkWWq+1EsCSjpvjIAc//nJAS/iRU4Qc87TfTU=
 github.com/faustbrian/go-measurement/v2 v2.0.2 h1:5UXaCzetgjDCq6vfz4C77XZl2dP+7rJ1RNfgprYc6pI=
