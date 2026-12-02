@@ -2,6 +2,15 @@
 
 All notable changes follow Keep a Changelog and Semantic Versioning.
 
+## Unreleased
+
+### Changed
+
+- Certify interrupted heuristic plans on the caller's context without its
+  cancellation instead of a new background context, and list every
+  `reflect.Kind` and termination reason explicitly, for the Golib lint floor.
+  Plans and errors are unchanged.
+
 ## 2.0.4 - 2026-11-26
 
 ### Changed

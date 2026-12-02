@@ -125,7 +125,7 @@ func TestDecodePreservesTrailingSyntaxCauseWithoutInput(t *testing.T) {
 	for _, decoder := range admissionDecoders() {
 		_, zero, err := decoder.decode([]byte(`{},`), DefaultLimits())
 		var syntax *json.SyntaxError
-		if !zero || !errors.Is(err, ErrInvalidEncoding) || !errors.As(err, &syntax) || err.Error() != ErrInvalidEncoding.Error() {
+		if !zero || err == nil || !errors.Is(err, ErrInvalidEncoding) || !errors.As(err, &syntax) || err.Error() != ErrInvalidEncoding.Error() {
 			t.Fatalf("%s trailing syntax classification changed: %v", decoder.name, err)
 		}
 		_, zero, err = decoder.decode([]byte(`{} 1`), DefaultLimits())

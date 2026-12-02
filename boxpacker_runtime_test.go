@@ -239,6 +239,9 @@ func summarizeRuntimeSamples(
 }
 
 func percentile(sorted []int64, percentage int) int64 {
+	if len(sorted) == 0 {
+		panic("percentile of an empty sample")
+	}
 	index := (percentage*len(sorted) + 99) / 100
 	return sorted[index-1]
 }

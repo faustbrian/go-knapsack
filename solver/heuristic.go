@@ -121,7 +121,7 @@ func (Heuristic) PackFixed(ctx context.Context, request knapsack.NormalizedReque
 	var candidates uint64
 	for index, item := range items {
 		if err := ctx.Err(); err != nil {
-			return interruptedHeuristicPlan(request, bins, append(unpacked, ids(items[index:])...), candidates, options, goal, err)
+			return interruptedHeuristicPlan(ctx, request, bins, append(unpacked, ids(items[index:])...), candidates, options, goal, err)
 		}
 		if item.Group != "" && failedGroups[item.Group] {
 			unpacked = append(unpacked, item.ID)
@@ -144,7 +144,7 @@ func (Heuristic) PackFixed(ctx context.Context, request knapsack.NormalizedReque
 			unpacked = append(unpacked, item.ID)
 		}
 		if candidates >= limits.MaxCandidatePlacements {
-			return interruptedHeuristicPlan(request, bins, append(unpacked, ids(items[index+1:])...), candidates, options, goal, knapsack.ErrBudgetExhausted)
+			return interruptedHeuristicPlan(ctx, request, bins, append(unpacked, ids(items[index+1:])...), candidates, options, goal, knapsack.ErrBudgetExhausted)
 		}
 	}
 	var unbalanced []string
@@ -167,7 +167,7 @@ func (Heuristic) PackFixed(ctx context.Context, request knapsack.NormalizedReque
 	if options.AllowUnpacked || len(unpacked) > 0 {
 		verificationOptions = verify.AllowUnpacked()
 	}
-	return plan, verifySolverPlan(request, plan, verificationOptions.WithObjective(goal).WithConstraints(options.Constraints...))
+	return plan, verifySolverPlan(request, plan, verificationOptions.WithObjective(goal).WithConstraints(options.Constraints...)) //nolint:contextcheck // lint-only change: final verification keeps its existing fresh context; caller constraints and objectives already receive the caller context during the search.
 }
 
 // PackAll uses deterministic extreme points and never reports heuristic
@@ -229,7 +229,7 @@ func (Heuristic) PackAll(ctx context.Context, request knapsack.NormalizedRequest
 	if options.AllowUnpacked || len(selected.UnpackedItemIDs()) > 0 {
 		verificationOptions = verify.AllowUnpacked()
 	}
-	return selected, verifySolverPlan(request, selected, verificationOptions.WithObjective(goal).WithConstraints(options.Constraints...))
+	return selected, verifySolverPlan(request, selected, verificationOptions.WithObjective(goal).WithConstraints(options.Constraints...)) //nolint:contextcheck // lint-only change: final verification keeps its existing fresh context; caller constraints and objectives already receive the caller context during the search.
 }
 
 func (Heuristic) packAllPass(ctx context.Context, request knapsack.NormalizedRequest, options Options, goal objective.PlanObjective, compare func(knapsack.Placement, knapsack.Placement) int) (knapsack.Plan, error) {
@@ -260,7 +260,7 @@ func (Heuristic) packAllPass(ctx context.Context, request knapsack.NormalizedReq
 	var candidates uint64
 	for index, item := range items {
 		if err := ctx.Err(); err != nil {
-			return interruptedHeuristicPlan(request, bins, append(unpacked, ids(items[index:])...), candidates, options, goal, err)
+			return interruptedHeuristicPlan(ctx, request, bins, append(unpacked, ids(items[index:])...), candidates, options, goal, err)
 		}
 		if item.Group != "" && failedGroups[item.Group] {
 			unpacked = append(unpacked, item.ID)
@@ -289,7 +289,7 @@ func (Heuristic) packAllPass(ctx context.Context, request knapsack.NormalizedReq
 			}
 		}
 		if candidates >= limits.MaxCandidatePlacements {
-			return interruptedHeuristicPlan(request, bins, append(unpacked, ids(items[index+1:])...), candidates, options, goal, knapsack.ErrBudgetExhausted)
+			return interruptedHeuristicPlan(ctx, request, bins, append(unpacked, ids(items[index+1:])...), candidates, options, goal, knapsack.ErrBudgetExhausted)
 		}
 	}
 	var unbalanced []string
@@ -321,7 +321,7 @@ func (Heuristic) packAllPass(ctx context.Context, request knapsack.NormalizedReq
 	if options.AllowUnpacked || len(unpacked) > 0 {
 		verificationOptions = verify.AllowUnpacked()
 	}
-	return plan, verifySolverPlan(request, plan, verificationOptions.WithObjective(goal).WithConstraints(options.Constraints...))
+	return plan, verifySolverPlan(request, plan, verificationOptions.WithObjective(goal).WithConstraints(options.Constraints...)) //nolint:contextcheck // lint-only change: final verification keeps its existing fresh context; caller constraints and objectives already receive the caller context during the search.
 }
 
 func chooseHeuristicPlacement(ctx context.Context, request knapsack.NormalizedRequest, item knapsack.NormalizedItem, bins []*bin, types []knapsack.NormalizedContainer, usedStock map[string]uint32, allowNew bool, candidates *uint64, options Options, goal objective.PlanObjective, comparisons ...func(knapsack.Placement, knapsack.Placement) int) ([]*bin, string, bool, error) {
@@ -874,7 +874,7 @@ func placementsWithFinalSupport(placements []knapsack.Placement) []knapsack.Plac
 	return result
 }
 
-func interruptedPlan(request knapsack.NormalizedRequest, bins []*bin, unpacked []string, candidates, seed uint64, cause error) (knapsack.Plan, error) {
+func interruptedPlan(ctx context.Context, request knapsack.NormalizedRequest, bins []*bin, unpacked []string, candidates, seed uint64, cause error) (knapsack.Plan, error) {
 	termination := knapsack.TerminationCancelled
 	if errors.Is(cause, context.DeadlineExceeded) {
 		termination = knapsack.TerminationDeadline
@@ -890,28 +890,33 @@ func interruptedPlan(request knapsack.NormalizedRequest, bins []*bin, unpacked [
 		return knapsack.Plan{}, err
 	}
 	if len(plan.Placements()) > 0 {
-		if result := verify.Plan(request, plan, verify.AllowUnpacked()); !result.Valid() {
+		// Certify the partial plan without the caller's cancellation; only the
+		// built-in verifier runs here.
+		if result, _ := verify.PlanContext(context.WithoutCancel(ctx), request, plan, verify.AllowUnpacked()); !result.Valid() {
 			return knapsack.Plan{}, knapsack.ErrInternalInvariant
 		}
 	}
 	return plan, cause
 }
 
-func interruptedHeuristicPlan(request knapsack.NormalizedRequest, bins []*bin, unpacked []string, candidates uint64, options Options, goal objective.PlanObjective, cause error) (knapsack.Plan, error) {
+func interruptedHeuristicPlan(ctx context.Context, request knapsack.NormalizedRequest, bins []*bin, unpacked []string, candidates uint64, options Options, goal objective.PlanObjective, cause error) (knapsack.Plan, error) {
 	// Do not replay borrowed extensions under a detached context to certify
 	// partial state.
 	if options.PlanObjective != nil || len(options.Constraints) > 0 {
 		return knapsack.Plan{}, cause
 	}
-	plan, err := interruptedPlan(request, bins, unpacked, candidates, options.Seed, cause)
+	plan, err := interruptedPlan(ctx, request, bins, unpacked, candidates, options.Seed, cause)
 	if plan.Status() == "" {
 		return plan, err
 	}
-	plan, objectiveErr := withObjective(context.Background(), request, plan, goal)
+	// The early return above keeps caller extensions out of this path, so the
+	// detached context reaches only the built-in objective and verifier.
+	detached := context.WithoutCancel(ctx)
+	plan, objectiveErr := withObjective(detached, request, plan, goal)
 	if objectiveErr != nil {
 		return knapsack.Plan{}, objectiveErr
 	}
-	if verificationErr := verifySolverPlan(request, plan, verify.AllowUnpacked().WithObjective(goal)); verificationErr != nil {
+	if verificationErr := verifySolverPlanContext(detached, request, plan, verify.AllowUnpacked().WithObjective(goal)); verificationErr != nil {
 		return knapsack.Plan{}, verificationErr
 	}
 	return plan, err

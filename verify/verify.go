@@ -460,6 +460,8 @@ func verifyProofStatus(result *Result, itemCount int, plan knapsack.Plan) {
 		switch termination {
 		case knapsack.TerminationCancelled, knapsack.TerminationDeadline, knapsack.TerminationNodeLimit,
 			knapsack.TerminationBranchLimit, knapsack.TerminationCandidateLimit, knapsack.TerminationMemoryLimit:
+		case knapsack.TerminationCompleted, knapsack.TerminationNoPlacement:
+			fallthrough
 		default:
 			valid = false
 		}

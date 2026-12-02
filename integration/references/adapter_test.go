@@ -1,6 +1,7 @@
 package references_test
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"os"
@@ -51,7 +52,7 @@ func TestGoComparisonAdapterCommonSubset(t *testing.T) {
 		arguments = append(arguments, "-modfile="+modfile, "-mod=readonly")
 	}
 	arguments = append(arguments, "./cmd/knapsack-compare")
-	command := exec.Command(goExecutable, arguments...)
+	command := exec.CommandContext(context.Background(), goExecutable, arguments...)
 	for _, variable := range os.Environ() {
 		if !strings.HasPrefix(variable, "GOWORK=") {
 			command.Env = append(command.Env, variable)
