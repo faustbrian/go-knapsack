@@ -426,6 +426,9 @@ func TestNewRequestRejectsDomainNormalizationFailures(t *testing.T) {
 	if _, err := NewRequest([]Item{shortItem}, containers, resolution, limits); !errors.Is(err, ErrInvalidContainer) {
 		t.Fatalf("container ID error = %v", err)
 	}
+	if len(containers) == 0 {
+		t.Fatal("no container fixture")
+	}
 	if _, err := NewRequest(items, []ContainerType{containers[0], containers[0]}, resolution, DefaultLimits()); !errors.Is(err, ErrDuplicateID) {
 		t.Fatalf("duplicate container error = %v", err)
 	}

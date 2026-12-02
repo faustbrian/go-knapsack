@@ -2,6 +2,7 @@ package knapsack_test
 
 import (
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -155,10 +156,10 @@ func TestEvidenceSourceFilesExcludeIgnoredArtifacts(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if output, err := exec.Command("git", "-C", repository, "init", "-q").CombinedOutput(); err != nil {
+	if output, err := exec.CommandContext(context.Background(), "git", "-C", repository, "init", "-q").CombinedOutput(); err != nil {
 		t.Fatalf("initialize evidence fixture: %v\n%s", err, output)
 	}
-	if output, err := exec.Command("git", "-C", repository, "add", "tracked.go", ".gitignore").CombinedOutput(); err != nil {
+	if output, err := exec.CommandContext(context.Background(), "git", "-C", repository, "add", "tracked.go", ".gitignore").CombinedOutput(); err != nil {
 		t.Fatalf("index evidence fixture: %v\n%s", err, output)
 	}
 
@@ -188,10 +189,10 @@ func TestEvidenceSourceFilesStayWithinRootModule(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if output, err := exec.Command("git", "-C", repository, "init", "-q").CombinedOutput(); err != nil {
+	if output, err := exec.CommandContext(context.Background(), "git", "-C", repository, "init", "-q").CombinedOutput(); err != nil {
 		t.Fatalf("initialize evidence fixture: %v\n%s", err, output)
 	}
-	if output, err := exec.Command("git", "-C", repository, "add", ".").CombinedOutput(); err != nil {
+	if output, err := exec.CommandContext(context.Background(), "git", "-C", repository, "add", ".").CombinedOutput(); err != nil {
 		t.Fatalf("index evidence fixture: %v\n%s", err, output)
 	}
 
@@ -623,7 +624,7 @@ func generatedEvidenceForTree(t *testing.T) generatedEvidence {
 		}
 	}
 	arguments := append([]string{"log", "-1", "--format=%H", "--"}, production...)
-	commit, err := exec.Command("git", arguments...).Output()
+	commit, err := exec.CommandContext(context.Background(), "git", arguments...).Output()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -698,7 +699,7 @@ func rootEvidenceSourceFilesIn(t *testing.T, directory string) []string {
 func evidenceSourceFilesIn(t *testing.T, directory string) []string {
 	t.Helper()
 
-	command := exec.Command("git", "ls-files", "-co", "--exclude-standard", "--", ".")
+	command := exec.CommandContext(context.Background(), "git", "ls-files", "-co", "--exclude-standard", "--", ".")
 	command.Dir = directory
 	output, err := command.Output()
 	if err != nil {

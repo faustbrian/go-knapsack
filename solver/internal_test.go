@@ -333,7 +333,7 @@ func TestInterruptedPlanReportsCancellationDeadlineAndBudget(t *testing.T) {
 		{context.DeadlineExceeded, knapsack.TerminationDeadline},
 		{knapsack.ErrBudgetExhausted, knapsack.TerminationCandidateLimit},
 	} {
-		plan, err := interruptedPlan(request, nil, []string{"item"}, 1, 7, test.cause)
+		plan, err := interruptedPlan(context.Background(), request, nil, []string{"item"}, 1, 7, test.cause)
 		if !errors.Is(err, test.cause) || plan.Termination() != test.termination || plan.Status() != knapsack.StatusBudgetExhausted {
 			t.Fatalf("plan=%s error=%v", plan.CanonicalString(), err)
 		}
@@ -730,13 +730,13 @@ func TestInterruptedPlanVerifiesRetainedPlacements(t *testing.T) {
 	target.placements = []knapsack.Placement{{ItemID: "item", ContainerID: "box#1", Orientation: geometry.OrientationXYZ, Dimensions: geometry.Dimensions{X: 1, Y: 1, Z: 1}, Weight: 1}}
 	target.items = []knapsack.NormalizedItem{baseInternalItem()}
 	target.weight = 1
-	plan, err := interruptedPlan(request, []*bin{target}, nil, 1, 0, context.Canceled)
+	plan, err := interruptedPlan(context.Background(), request, []*bin{target}, nil, 1, 0, context.Canceled)
 	if !errors.Is(err, context.Canceled) || len(plan.Placements()) != 1 {
 		t.Fatalf("plan=%s error=%v", plan.CanonicalString(), err)
 	}
 	target.placements[0].Origin.X = 2
 	target.placements[0].ItemID = "application-private-marker"
-	if _, err = interruptedPlan(request, []*bin{target}, nil, 1, 0, context.Canceled); !errors.Is(err, knapsack.ErrInternalInvariant) {
+	if _, err = interruptedPlan(context.Background(), request, []*bin{target}, nil, 1, 0, context.Canceled); err == nil || !errors.Is(err, knapsack.ErrInternalInvariant) {
 		t.Fatalf("invalid retained plan error = %v", err)
 	} else if strings.Contains(err.Error(), "application-private-marker") {
 		t.Fatal("retained plan details disclosed")
@@ -747,10 +747,10 @@ func TestInterruptedHeuristicPlanRejectsUnscoredAndUnverifiedResults(t *testing.
 	t.Parallel()
 
 	request := internalRequest(t)
-	if _, err := interruptedHeuristicPlan(request, nil, []string{"item"}, 1, Options{}, objective.Objective{}, context.Canceled); !errors.Is(err, objective.ErrInvalidObjective) {
+	if _, err := interruptedHeuristicPlan(context.Background(), request, nil, []string{"item"}, 1, Options{}, objective.Objective{}, context.Canceled); !errors.Is(err, objective.ErrInvalidObjective) {
 		t.Fatalf("invalid objective error = %v", err)
 	}
-	if _, err := interruptedHeuristicPlan(request, nil, []string{"item"}, 1, Options{}, &changingObjective{}, context.Canceled); !errors.Is(err, knapsack.ErrInternalInvariant) {
+	if _, err := interruptedHeuristicPlan(context.Background(), request, nil, []string{"item"}, 1, Options{}, &changingObjective{}, context.Canceled); !errors.Is(err, knapsack.ErrInternalInvariant) {
 		t.Fatalf("objective disagreement error = %v", err)
 	}
 	bad := baseInternalBin()
@@ -758,7 +758,7 @@ func TestInterruptedHeuristicPlanRejectsUnscoredAndUnverifiedResults(t *testing.
 	bad.items = []knapsack.NormalizedItem{baseInternalItem()}
 	bad.weight = 1
 	goal, _ := objective.New(objective.Minimize(objective.ContainerCount))
-	if plan, err := interruptedHeuristicPlan(request, []*bin{bad}, nil, 1, Options{}, goal, context.Canceled); plan.Status() != "" || !errors.Is(err, knapsack.ErrInternalInvariant) {
+	if plan, err := interruptedHeuristicPlan(context.Background(), request, []*bin{bad}, nil, 1, Options{}, goal, context.Canceled); plan.Status() != "" || !errors.Is(err, knapsack.ErrInternalInvariant) {
 		t.Fatalf("invalid retained plan=%s error=%v", plan.CanonicalString(), err)
 	}
 }
@@ -1096,7 +1096,7 @@ func TestSolverVerificationRejectsInvalidGeneratedState(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := verifySolverPlan(request, plan, verify.RequireAll()); !errors.Is(err, knapsack.ErrInternalInvariant) {
+	if err := verifySolverPlan(request, plan, verify.RequireAll()); err == nil || !errors.Is(err, knapsack.ErrInternalInvariant) {
 		t.Fatalf("error = %v", err)
 	} else if strings.Contains(err.Error(), "application-private-marker") {
 		t.Fatal("verifier item disclosed")

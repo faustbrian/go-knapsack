@@ -76,7 +76,7 @@ func TestStackDepthHonorsCancellation(t *testing.T) {
 
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	if _, err := stackDepth(ctx, "a", nil, nil); !errors.Is(err, context.Canceled) {
+	if _, err := stackDepth(ctx, "a", nil, map[string]bool{}); !errors.Is(err, context.Canceled) {
 		t.Fatalf("error = %v", err)
 	}
 }

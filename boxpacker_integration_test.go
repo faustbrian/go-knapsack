@@ -48,7 +48,7 @@ func TestBoxPackerCommonSubset(t *testing.T) {
 		t.Skip("run through make reference-integration")
 	}
 	request := boxPackerRequest(t)
-	command := exec.Command("php", "integration/boxpacker/compare.php")
+	command := exec.CommandContext(context.Background(), "php", "integration/boxpacker/compare.php")
 	encoded, err := command.Output()
 	if err != nil {
 		t.Fatal(err)
