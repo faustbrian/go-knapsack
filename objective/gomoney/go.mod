@@ -11,4 +11,4 @@ require (
 	github.com/faustbrian/go-money v1.0.0
 )
 
-require golang.org/x/text v0.44.0 // indirect
+require golang.org/x/text v0.45.0 // indirect
