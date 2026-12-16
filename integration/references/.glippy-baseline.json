@@ -1,4 +1,19 @@
 {
   "schema_version": 2,
-  "entries": []
+  "entries": [
+    {
+      "rule_id": "context/no-background",
+      "path": "cmd/knapsack-compare/main.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "712037f45d664a3a62666052fa66559e00650f5871f1a2f64c0d3636e14be064",
+      "count": 1
+    },
+    {
+      "rule_id": "lifecycle/no-process-control",
+      "path": "cmd/knapsack-compare/main.go",
+      "message_key": "noprocesscontrol",
+      "source_fingerprint": "d3302dd88cdf06ed3159ec542dba3e1b16ed4ffec4fc65780c66fc50c76736ea",
+      "count": 1
+    }
+  ]
 }
