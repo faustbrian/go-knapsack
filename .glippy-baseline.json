@@ -16,6 +16,13 @@
       "count": 1
     },
     {
+      "rule_id": "context/no-stored-context",
+      "path": "solver/exact.go",
+      "message_key": "nostoredcontext",
+      "source_fingerprint": "758645f672e77d19a9e1af525f9f34e2cc62b63adb773e449543416c508343c9",
+      "count": 1
+    },
+    {
       "rule_id": "callee-drops-context",
       "path": "solver/heuristic.go",
       "message_key": "callee-drops-context",
@@ -34,6 +41,34 @@
       "path": "solver/heuristic.go",
       "message_key": "callee-drops-context",
       "source_fingerprint": "bf33fd32adc3aae9c950894d0187f9de7f871607f20d52598e291a26fa234bf6",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "solver/heuristic.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "87a0e11338ea52df33d9ec73996eea7ee30365a4ec225ab23773b33b7574bc8f",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "solver/heuristic.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "8f6109db7658b592ba910884f259e6ee0bbb8f2c0f437a2101c4b63991c8b2f1",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "solver/heuristic.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "d5358facddfac777c245f04baea645047a8b4c00839e05b781a40aa67e7beb4d",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "verify/verify.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "cd5e3f1d80734b90073a96bd7ca72e2176772a30dfddd6aa8c63e287b0e160dc",
       "count": 1
     }
   ]
