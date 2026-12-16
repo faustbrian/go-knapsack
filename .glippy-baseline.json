@@ -9,6 +9,13 @@
       "count": 4
     },
     {
+      "rule_id": "nil-flow",
+      "path": "evidence_test.go",
+      "message_key": "nil-map-write",
+      "source_fingerprint": "a03fe32c6f8ba4d63e5d74c51eb01bcee4bcc2399e6dc5b44f47d17b5b12d4ad",
+      "count": 1
+    },
+    {
       "rule_id": "callee-drops-context",
       "path": "solver/heuristic.go",
       "message_key": "callee-drops-context",
