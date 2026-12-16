@@ -1,0 +1,33 @@
+{
+  "schema_version": 2,
+  "entries": [
+    {
+      "rule_id": "nil-flow",
+      "path": "encoding/encoding_test.go",
+      "message_key": "nil-map-write",
+      "source_fingerprint": "454ac266f2b1c938fa7b3bde61de2506470eee89da16a337e2bb94f108a7dc7e",
+      "count": 4
+    },
+    {
+      "rule_id": "callee-drops-context",
+      "path": "solver/heuristic.go",
+      "message_key": "callee-drops-context",
+      "source_fingerprint": "0e3cb60e6e961d05c8403cdb746427ea842327aaf2542d4ee1b7d96d63c322d9",
+      "count": 1
+    },
+    {
+      "rule_id": "callee-drops-context",
+      "path": "solver/heuristic.go",
+      "message_key": "callee-drops-context",
+      "source_fingerprint": "86a17b74875a5904112a0f7035a5e88e15b5ab629fb24f1ecffa93983da2946f",
+      "count": 1
+    },
+    {
+      "rule_id": "callee-drops-context",
+      "path": "solver/heuristic.go",
+      "message_key": "callee-drops-context",
+      "source_fingerprint": "bf33fd32adc3aae9c950894d0187f9de7f871607f20d52598e291a26fa234bf6",
+      "count": 1
+    }
+  ]
+}
