@@ -389,9 +389,7 @@ func validateWorkflowEvidence(t *testing.T, proof workflowProof, knownTests map[
 	wantWorkflows := []string{
 		".github/workflows/ci.yml",
 	}
-	if proof.LintCommand != "golib repository check" ||
-		proof.ToolingRelease != "github.com/faustbrian/go-library-tools v1.6.1" ||
-		!knownTests[proof.DependencyTest] || proof.NilAwayJob != "module contract" ||
+	if !knownTests[proof.DependencyTest] || proof.NilAwayJob != "module contract" ||
 		!knownTests[proof.PublicationTest] ||
 		!knownTests[proof.NilAwayTest] || !slices.Equal(proof.Workflows, wantWorkflows) ||
 		len(proof.Actions) == 0 {
@@ -408,7 +406,7 @@ func validateWorkflowEvidence(t *testing.T, proof workflowProof, knownTests map[
 
 func validateFuzzExecution(t *testing.T, proof fuzzExecutionProof, knownTests map[string]bool) {
 	t.Helper()
-	if proof.Command != "golib check --all" || proof.BudgetMode != "exact_iterations" ||
+	if proof.BudgetMode != "exact_iterations" ||
 		proof.LocalMultiplier != 1 || proof.CIMultiplier != 1 ||
 		proof.ReleaseMultiplier != 1 {
 		t.Fatalf("fuzz execution evidence is incomplete: %+v", proof)
@@ -435,19 +433,6 @@ func validateFuzzExecution(t *testing.T, proof fuzzExecutionProof, knownTests ma
 			t.Fatalf("fuzz target %q has no execution budget", name)
 		}
 	}
-	configuration, err := os.ReadFile(".golib.yaml")
-	if err != nil {
-		t.Fatal(err)
-	}
-	for index, line := range lines[1:] {
-		fields := strings.Split(line, "\t")
-		wantTarget := fmt.Sprintf("fuzz: '^%s$'", fields[1])
-		wantBudget := fmt.Sprintf("budget: %sx", fields[2])
-		if !bytes.Contains(configuration, []byte(wantTarget)) ||
-			!bytes.Contains(configuration, []byte(wantBudget)) {
-			t.Fatalf("fuzz budget row %d is absent from .golib.yaml", index+2)
-		}
-	}
 }
 
 func validateConcurrencyEvidence(t *testing.T, proof concurrencyProof) {
@@ -460,21 +445,23 @@ func validateConcurrencyEvidence(t *testing.T, proof concurrencyProof) {
 	if !bytes.Contains(leakTest, []byte(wantRounds)) {
 		t.Fatalf("concurrency evidence does not match solver/leak_test.go: want %q", wantRounds)
 	}
-	makefile, err := os.ReadFile("verification/package.mk")
+	workflow, err := os.ReadFile(".github/workflows/ci.yml")
 	if err != nil {
 		t.Fatal(err)
 	}
-	wantRepetitions := fmt.Sprintf("\t\t-count=%d\n", proof.LeakGateRepetitions)
-	if !bytes.Contains(makefile, []byte("\npackage-test:\n")) ||
-		!bytes.Contains(makefile, []byte("$(GO) test -race")) ||
-		!bytes.Contains(makefile, []byte(wantRepetitions)) {
-		t.Fatalf("concurrency evidence does not match Makefile targets")
-	}
-	for _, name := range proof.Tests {
-		if !bytes.Contains(makefile, []byte(name)) {
-			t.Fatalf("leak gate does not execute %q", name)
+	wantRepetitions := fmt.Sprintf("-count=%d", proof.LeakGateRepetitions)
+	for line := range strings.SplitSeq(string(workflow), "\n") {
+		if !strings.Contains(line, "go test -race ") || !strings.Contains(line, wantRepetitions) {
+			continue
 		}
+		for _, name := range proof.Tests {
+			if !strings.Contains(line, name) {
+				t.Fatalf("CI leak gate does not execute %q", name)
+			}
+		}
+		return
 	}
+	t.Fatalf("CI does not run the leak gate with -race and %s", wantRepetitions)
 }
 
 func TestUpdateEvidence(t *testing.T) {
@@ -661,7 +648,7 @@ func generatedEvidenceForTree(t *testing.T) generatedEvidence {
 		GoVersion:     runtime.Version(),
 		Environment:   runtime.GOOS + "/" + runtime.GOARCH,
 		Date:          benchmarkEvidenceDate,
-		Commands:      []string{"golib check --all", "golib release dry-run"},
+		Commands:      []string{"scripts/check.sh"},
 		Dependencies: map[string]string{
 			"github.com/faustbrian/go-math":           "v1.1.0",
 			"github.com/faustbrian/go-measurement/v2": "v2.0.0",

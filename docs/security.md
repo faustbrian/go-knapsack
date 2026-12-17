@@ -40,12 +40,9 @@ diagnostic, and ID limits before decoding or normalization. A deadline must not
 be the only bound. Log bounded diagnostics, not full hostile payloads or search
 traces.
 
-The pinned `go-library-tools` release runs secret scanning, deterministic SBOM
-generation, reproducible source-archive checks, vulnerability review, and the
-other supply-chain gates through `golib check --all` and
-`golib release dry-run`. NilAway analyzes production files under the module
-import prefix and remains visible but advisory until its signal policy is
-promoted separately.
+CI runs secret scanning with gitleaks, vulnerability review with govulncheck,
+gosec, dependency review and the repository's dependency-license review
+(`scripts/check-dependency-review.sh`).
 
 Choose the next guide in the [documentation index](README.md)
 or return to the [repository entry](../README.md) for installation and ownership.

@@ -130,8 +130,7 @@ environment, locale, registry, or exchange-rate access.
 The v3 line uses module/import path
 `github.com/faustbrian/go-knapsack/objective/money/v3`, with tags such as
 `objective/money/v3.0.0`, while source stays in `objective/money` on main.
-Its API is checked against `api/v3.txt`; `api/v1.txt` and `api/v2.txt` retain
-immutable historical API evidence. The v3.0.0 tag and public module
+CI checks each pull request's exported API against its base with apidiff. The v3.0.0 tag and public module
 artifacts are published and available for adoption.
 
 Existing map callers can continue using `New` or `NewWithLimits`. Configurations

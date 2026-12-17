@@ -3811,9 +3811,9 @@
     "lint_command": "golib repository check",
     "tooling_release": "github.com/faustbrian/go-library-tools v1.6.1",
     "dependency_test": "TestWorkflowsPinExternalActionsByCommit",
-    "publication_test": "TestReleaseDryRunRunsStrictRootContract",
+    "publication_test": "TestWorkflowRunsRepositoryContract",
     "nilaway_job": "module contract",
-    "nilaway_test": "TestSharedToolingContractIsImmutable",
+    "nilaway_test": "TestWorkflowFailuresAreNotIgnored",
     "workflows": [
       ".github/workflows/ci.yml"
     ],

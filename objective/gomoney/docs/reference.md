@@ -128,8 +128,8 @@ environment, locale, registry, or exchange-rate access.
 ## Compatibility and migration
 
 The deprecated facade is independently released under tags prefixed with
-`objective/gomoney/v`. Its public API is checked against
-`api/v2.txt`; the complete historical v1 `api/baseline.txt` is retained.
+`objective/gomoney/v`. CI checks each pull request's exported API against its
+base with apidiff.
 
 Migrate by changing the module and import path to `objective/money/v2` and using
 its `moneyobjective` package identifier. Constructors, methods, sentinel
