@@ -4,11 +4,15 @@ import (
 	"bufio"
 	"os"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 )
 
-var actionCommit = regexp.MustCompile(`^[0-9a-f]{40}$`)
+var (
+	actionCommit    = regexp.MustCompile(`^[0-9a-f]{40}$`)
+	nextWorkflowJob = regexp.MustCompile(`(?m)^  [A-Za-z0-9_-]+:\s*$`)
+)
 
 func TestWorkflowsPinExternalActionsByCommit(t *testing.T) {
 	t.Parallel()
@@ -34,13 +38,40 @@ func TestWorkflowRunsRepositoryContract(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, required := range []string{
-		"workflow_dispatch:",
-		"run: scripts/check.sh",
+	text := string(workflow)
+	if !strings.Contains(text, "workflow_dispatch:") {
+		t.Fatal("workflow contract omits manual dispatch")
+	}
+	lines := strings.Split(text, "\n")
+	if !slices.ContainsFunc(lines, func(line string) bool {
+		return strings.TrimSpace(line) == "- run: scripts/check.sh"
+	}) {
+		t.Fatal("workflow does not run the complete scripts/check.sh contract")
+	}
+	_, required, found := strings.Cut(text, "\n  required:\n")
+	if !found {
+		t.Fatal("workflow omits the required aggregation job")
+	}
+	if next := nextWorkflowJob.FindStringIndex(required); next != nil {
+		required = required[:next[0]]
+	}
+	needs := ""
+	for line := range strings.SplitSeq(required, "\n") {
+		if value, ok := strings.CutPrefix(strings.TrimSpace(line), "needs:"); ok {
+			needs = strings.Trim(strings.TrimSpace(value), "[]")
+		}
+	}
+	if !slices.Contains(strings.Split(strings.ReplaceAll(needs, " ", ""), ","), "check") {
+		t.Fatalf("required job needs %q, want it to include check", needs)
+	}
+	for _, want := range []string{
 		"name: Required",
+		"if: always()",
+		`[[ "$result" != success && "$result" != skipped ]]`,
+		"exit 1",
 	} {
-		if !strings.Contains(string(workflow), required) {
-			t.Fatalf("workflow contract omits %q", required)
+		if !strings.Contains(required, want) {
+			t.Fatalf("required job omits %q", want)
 		}
 	}
 }

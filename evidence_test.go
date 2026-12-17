@@ -390,7 +390,8 @@ func validateWorkflowEvidence(t *testing.T, proof workflowProof, knownTests map[
 		".github/workflows/ci.yml",
 	}
 	if !knownTests[proof.DependencyTest] || proof.NilAwayJob != "module contract" ||
-		!slices.Equal(proof.Workflows, wantWorkflows) ||
+		!knownTests[proof.PublicationTest] ||
+		!knownTests[proof.NilAwayTest] || !slices.Equal(proof.Workflows, wantWorkflows) ||
 		len(proof.Actions) == 0 {
 		t.Fatalf("historical workflow supply-chain evidence is incomplete: %+v", proof)
 	}
@@ -444,6 +445,23 @@ func validateConcurrencyEvidence(t *testing.T, proof concurrencyProof) {
 	if !bytes.Contains(leakTest, []byte(wantRounds)) {
 		t.Fatalf("concurrency evidence does not match solver/leak_test.go: want %q", wantRounds)
 	}
+	workflow, err := os.ReadFile(".github/workflows/ci.yml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantRepetitions := fmt.Sprintf("-count=%d", proof.LeakGateRepetitions)
+	for line := range strings.SplitSeq(string(workflow), "\n") {
+		if !strings.Contains(line, "go test -race ") || !strings.Contains(line, wantRepetitions) {
+			continue
+		}
+		for _, name := range proof.Tests {
+			if !strings.Contains(line, name) {
+				t.Fatalf("CI leak gate does not execute %q", name)
+			}
+		}
+		return
+	}
+	t.Fatalf("CI does not run the leak gate with -race and %s", wantRepetitions)
 }
 
 func TestUpdateEvidence(t *testing.T) {
