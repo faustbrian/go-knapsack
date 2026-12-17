@@ -53,9 +53,10 @@ CI also runs the leak and cancellation tests five times with race detection
 (both solvers return cancellation and retain no goroutines over 32 rounds per
 solver), the corpus, BoxPacker and dependency-review checks, the
 documentation checks for the root and both objective modules, the 32-bit
-scalar allocation-admission job, and a fuzz job that runs every target with
-the iteration budget in `verification/fuzz-budgets.tsv` (plus the
-`objective/money` targets). The BoxPacker check installs its pinned Composer
+scalar allocation-admission job, and a fuzz job for every target (plus the
+`objective/money` targets). On pull requests and pushes the fuzz job caps each
+target at 10000 iterations; the weekly schedule and manual runs use the full
+budgets in `verification/fuzz-budgets.tsv`. The BoxPacker check installs its pinned Composer
 dependencies and requires Composer/PHP; ordinary Go tests leave that opt-in
 integration disabled unless `BOXPACKER_INTEGRATION=1` is selected.
 

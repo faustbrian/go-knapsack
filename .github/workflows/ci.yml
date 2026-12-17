@@ -41,9 +41,13 @@ jobs:
           make -C objective/gomoney docs
           make -C objective/money docs
 
+  # Pull requests and pushes cap every target at 10000 iterations; the weekly
+  # schedule and manual runs use the full budgets in verification/fuzz-budgets.tsv.
   fuzz:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 90 || 20 }}
+    env:
+      FUZZ_CAP: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '0' || '10000' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -54,6 +58,7 @@ jobs:
       - name: Fuzz with the budgets in verification/fuzz-budgets.tsv
         run: |
           tail -n +2 verification/fuzz-budgets.tsv | while IFS=$'\t' read -r package target iterations; do
+            if (( FUZZ_CAP > 0 && iterations > FUZZ_CAP )); then iterations=$FUZZ_CAP; fi
             case "$package" in
               .|./*) (go test -run='^$' -fuzz="^${target}\$" -fuzztime="${iterations}x" -timeout=20m "$package") ;;
               *) (cd "$package" && go test -run='^$' -fuzz="^${target}\$" -fuzztime="${iterations}x" -timeout=20m .) ;;
@@ -62,9 +67,11 @@ jobs:
       - name: Fuzz objective/money
         working-directory: objective/money
         run: |
-          go test -run='^$' -fuzz='^FuzzCostTypeIdentifiers$' -fuzztime=150000x -timeout=20m .
-          go test -run='^$' -fuzz='^FuzzCostMappings$' -fuzztime=150000x -timeout=20m .
-          go test -run='^$' -fuzz='^FuzzSolverCostObjective$' -fuzztime=150000x -timeout=20m .
+          iterations=150000
+          if (( FUZZ_CAP > 0 && iterations > FUZZ_CAP )); then iterations=$FUZZ_CAP; fi
+          for target in FuzzCostTypeIdentifiers FuzzCostMappings FuzzSolverCostObjective; do
+            go test -run='^$' -fuzz="^${target}\$" -fuzztime="${iterations}x" -timeout=20m .
+          done
 
   allocation-admission-386:
     name: Scalar allocation admission (386)
