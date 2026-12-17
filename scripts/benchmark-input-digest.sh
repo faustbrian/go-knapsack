@@ -22,13 +22,6 @@ add_file() {
 	printf '%s\n' "${root}/${path}" >>"${paths}"
 }
 
-add_production_tree() {
-	local directory="$1"
-	find "${root}/${directory}" -type f \
-		\( -name '*.go' ! -name '*_test.go' -o -name 'go.mod' -o -name 'go.sum' \) \
-		! -path '*/.tools/*' ! -path '*/.golib-tooling/*' -print >>"${paths}"
-}
-
 while IFS= read -r file; do
 	case "${file}" in
 		"${module}/integration/references/"* | "${module}/objective/gomoney/"* | "${module}/objective/money/"*)
@@ -39,27 +32,7 @@ while IFS= read -r file; do
 done < <(
 	find "${module}" -type f \
 		\( -name '*.go' ! -name '*_test.go' -o -name 'go.mod' -o -name 'go.sum' \) \
-		! -path '*/.tools/*' ! -path '*/.golib-tooling/*' -print
-)
-while IFS= read -r directory; do
-	add_production_tree "${directory}"
-done < <(
-	jq -r '
-		. as $catalog
-		| def closure($seen):
-			([
-				$catalog.modules[]
-				| select(.module_path as $path | $seen | index($path))
-				| .owned_dependencies[]
-			] | unique) as $dependencies
-			| ($seen + $dependencies | unique) as $next
-			| if $next == $seen then $next else closure($next) end;
-		(.modules[] | select(.directory == ".").owned_dependencies) as $owned
-		| closure($owned) as $paths
-		| .modules[]
-		| select(.module_path as $path | $paths | index($path))
-		| .directory
-	' "${root}/modules.json"
+		! -path '*/.tools/*' -print
 )
 add_file "scripts/benchmark-input-digest.sh"
 

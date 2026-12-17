@@ -1,6 +1,6 @@
 # Documentation
 
-[Repository entry](../README.md) · [Versioned ecosystem](https://github.com/faustbrian/go-library-tools/blob/v1.6.1/docs/ecosystem/README.md)
+[Repository entry](../README.md)
 
 ## Getting started
 
@@ -62,7 +62,6 @@
 - [E-commerce recipes](recipes.md) — `docs/recipes.md`
 - [Release and compatibility policy](release.md) — `docs/release.md`
 - [Resource and trust model](security.md) — `docs/security.md`
-- [Source documentation audit](source-documentation-audit.md) — `docs/source-documentation-audit.md`
 - [Usage](usage.md) — `docs/usage.md`
 - [Exact-money knapsack objective](../objective/gomoney/README.md) — `objective/gomoney/README.md`
 - [Documentation](../objective/gomoney/docs/README.md) — `objective/gomoney/docs/README.md`

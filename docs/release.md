@@ -25,12 +25,10 @@ public dependency integrity, exact-source CI and a real clean public consumer
 at publication. Run race, fuzz, mutation and performance gates when they
 exercise an affected material risk or the applicable release claim, not solely
 because a dated historical receipt is present. Required selected checks fail
-closed; NilAway remains advisory.
+closed.
 
-Ordinary `make check` and `make ci` select bounded local verification, not
-release qualification. `make check-full` retains the full manifest operations;
-`golib release dry-run` preserves the explicit archive and clean-consumer
-boundary. See [contributor verification](../CONTRIBUTING.md#verification) for
+`scripts/check.sh` runs the same checks as CI; a passing run is not release
+qualification on its own. See [contributor verification](../CONTRIBUTING.md#verification) for
 isolated root/nested-module commands and focused fuzzing.
 
 The v1 mutation and benchmark receipts retain their original source and
